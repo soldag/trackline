@@ -1,4 +1,4 @@
-FROM python:3.13-alpine
+FROM python:3.14-alpine
 
 ENV PORT=80 \
     UV_COMPILE_BYTECODE=1 \
