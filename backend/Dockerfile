@@ -1,23 +1,18 @@
-FROM python:3.13-alpine AS poetry
-
-WORKDIR /tmp
-
-RUN pip install poetry==2.3.3 \
-    && poetry self add poetry-plugin-export
-
-ADD pyproject.toml poetry.lock /tmp/
-RUN poetry export -f requirements.txt --output requirements.txt --without-hashes
-
-
 FROM python:3.13-alpine
 
-ENV PORT=80
+ENV PORT=80 \
+    UV_COMPILE_BYTECODE=1 \
+    UV_LINK_MODE=copy \
+    UV_PYTHON_DOWNLOADS=never \
+    UV_PROJECT_ENVIRONMENT=/usr/local
+
+COPY --from=ghcr.io/astral-sh/uv:0.13.10 /uv /bin/uv
 
 WORKDIR /app
 
-COPY --from=poetry /tmp/requirements.txt /app
+ADD pyproject.toml uv.lock /app/
 RUN apk add --update-cache --virtual build-deps build-base git \
-    && pip install --no-cache-dir --upgrade -r requirements.txt \
+    && uv sync --frozen --no-dev --no-install-project --no-cache \
     && apk del build-deps
 
 ADD . /app
