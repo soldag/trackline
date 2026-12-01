@@ -102,7 +102,6 @@ const GuessCreditsModal = ({
                     placeholder={label as string}
                     renderTags={(tags, getTagProps) =>
                       tags.map((item, index) => (
-                        // eslint-disable-next-line @eslint-react/no-missing-key
                         <Chip
                           {...getTagProps({ index })}
                           size="sm"
