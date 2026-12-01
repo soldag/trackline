@@ -2,7 +2,6 @@ import traceback
 from typing import Any
 
 import sentry_sdk
-from sentry_sdk.integrations.aiohttp import AioHttpIntegration
 from sentry_sdk.integrations.asyncio import AsyncioIntegration
 from sentry_sdk.integrations.pymongo import PyMongoIntegration
 from sentry_sdk.types import Event, Hint
@@ -42,11 +41,10 @@ def initialize_sentry(settings: Settings) -> None:
     if settings.sentry_dsn:
         sentry_sdk.init(
             dsn=settings.sentry_dsn,
-            enable_tracing=True,
             traces_sample_rate=1.0,
-            profiles_sample_rate=1.0,
+            profile_session_sample_rate=1.0,
+            profile_lifecycle="trace",
             integrations=[
-                AioHttpIntegration(),
                 AsyncioIntegration(),
                 PyMongoIntegration(),
             ],
